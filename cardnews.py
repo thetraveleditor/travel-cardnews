@@ -1,5 +1,6 @@
 """12월 국내 겨울 축제 카드뉴스 만들기 (1단계: 게시 없이 이미지와 캡션만 저장)"""
 import calendar
+import html
 import io
 import json
 import os
@@ -86,6 +87,64 @@ def select(items, today):
     return [(s, e, it) for _, s, e, it in picked]
 
 
+def clean(text):
+    """API 값의 HTML 태그와 줄바꿈 제거."""
+    text = re.sub(r"<[^>]+>", " ", str(text or ""))
+    return " ".join(html.unescape(text).split())
+
+
+def detail(key, operation, content_id, **extra):
+    """축제 상세정보. 실패해도 카드는 만들 수 있게 빈 값 반환."""
+    params = {"serviceKey": unquote(key), "MobileOS": "ETC", "MobileApp": "cardnews",
+              "_type": "json", "contentId": content_id, **extra}
+    try:
+        r = requests.get(f"{API}/{operation}", params=params, timeout=30)
+        return r.json()["response"]["body"]["items"]["item"][0]
+    except (requests.RequestException, ValueError, KeyError, IndexError, TypeError):
+        print(f"상세정보 조회 실패: {operation} {content_id}")
+        return {}
+
+
+def ask_groq(prompt):
+    key = os.environ.get("GROQ_API_KEY")
+    if not key:
+        return ""
+    try:
+        r = requests.post(
+            "https://api.groq.com/openai/v1/chat/completions",
+            headers={"Authorization": f"Bearer {key}"},
+            json={"model": "openai/gpt-oss-120b", "reasoning_effort": "low",
+                  "messages": [{"role": "user", "content": prompt}]},
+            timeout=60,
+        )
+        r.raise_for_status()
+        return r.json()["choices"][0]["message"]["content"].strip()
+    except (requests.RequestException, KeyError, IndexError, ValueError, AttributeError) as e:
+        print(f"Groq 실패({type(e).__name__}), 기본 문구 사용")
+        return ""
+
+
+def summarize(overview):
+    """공식 소개글을 짧게 요약. 원문에 없는 숫자가 나오면 원문 첫 문장 사용."""
+    if not overview:
+        return ""
+    text = clean(ask_groq("아래 축제 소개글을 바탕으로 즐길 거리를 알려주는 한국어 한 문장을 "
+                          "45자 이내로 써줘. 소개글에 없는 내용은 쓰지 마. 문장만 출력해.\n\n" + overview[:1500]))
+    numbers = re.findall(r"\d+", text)
+    if text and len(text) <= 70 and all(n in overview for n in numbers):
+        return text
+    return re.split(r"(?<=다\.)\s", overview)[0]
+
+
+def get_info(key, content_id):
+    common = detail(key, "detailCommon2", content_id)
+    intro = detail(key, "detailIntro2", content_id, contentTypeId=15)
+    return {"summary": summarize(clean(common.get("overview"))),
+            "place": clean(intro.get("eventplace")),
+            "time": clean(intro.get("playtime")),
+            "fee": clean(intro.get("usetimefestival"))}
+
+
 def font(size, bold=False):
     candidates = [
         "C:/Windows/Fonts/malgunbd.ttf" if bold else "C:/Windows/Fonts/malgun.ttf",
@@ -100,14 +159,22 @@ def font(size, bold=False):
 
 
 def wrap(draw, text, f, width, max_lines):
+    """띄어쓰기 단위로 줄바꿈 (한 단어가 한 줄보다 길 때만 글자 단위)."""
     lines, cur = [], ""
-    for ch in text:
-        if draw.textlength(cur + ch, font=f) > width and cur:
-            lines.append(cur.strip())
-            cur = ch
-        else:
+    for word in text.split():
+        trial = f"{cur} {word}".strip()
+        if draw.textlength(trial, font=f) <= width:
+            cur = trial
+            continue
+        if cur:
+            lines.append(cur)
+        cur = ""
+        for ch in word:
+            if draw.textlength(cur + ch, font=f) > width and cur:
+                lines.append(cur)
+                cur = ""
             cur += ch
-    lines.append(cur.strip())
+    lines.append(cur)
     if len(lines) > max_lines:
         lines = lines[:max_lines]
         lines[-1] = lines[-1][:-1] + "…"
@@ -129,7 +196,7 @@ def shade(img, start_y):
     return Image.composite(Image.new("RGB", (W, H), (8, 14, 30)), img, mask.resize((W, H)))
 
 
-def make_card(photo, title, lines, out):
+def make_card(photo, title, lines, out, summary=""):
     if photo and photo.info.get("keep"):
         # 3유형: 자르거나 덮지 않고 원본 비율 그대로 위쪽에 배치, 글자는 사진 밖에 작성
         img = Image.new("RGB", (W, H), (18, 29, 50))
@@ -140,42 +207,32 @@ def make_card(photo, title, lines, out):
         base = cover_crop(photo) if photo else Image.new("RGB", (W, H), (38, 70, 122))
         img = shade(base, 600)
     d = ImageDraw.Draw(img)
-    title_font, body_font = font(70, True), font(38)
-    y = 850
-    for line in wrap(d, title, title_font, W - 140, 2):
-        d.text((70, y), line, font=title_font, fill="white")
-        y += 92
-    y += 20
+    y = 830
+
+    def write(text, f, color, height, max_lines):
+        nonlocal y
+        for line in wrap(d, text, f, W - 140, max_lines):
+            d.text((70, y), line, font=f, fill=color)
+            y += height
+
+    write(title, font(58, True), "white", 76, 2)
+    y += 12
+    if summary:
+        write(summary, font(34), (255, 214, 120), 48, 2)
+        y += 14
     for text in lines:
-        for line in wrap(d, text, body_font, W - 140, 2):
-            d.text((70, y), line, font=body_font, fill=(225, 232, 245))
-            y += 56
-    d.text((70, H - 60), "사진·정보: 한국관광공사" if photo else "정보: 한국관광공사", font=font(24), fill=(180, 190, 205))
+        write(text, font(30), (225, 232, 245), 44, 1)
+    d.text((70, H - 45), "사진·정보: 한국관광공사" if photo else "정보: 한국관광공사", font=font(24), fill=(180, 190, 205))
     img.save(out, "JPEG", quality=92)
 
 
 def intro_text(festivals, month):
     """Groq는 도입 문구만 작성. 날짜·장소는 API 값을 그대로 사용."""
     fallback = f"{month}월, 어디로 떠날까요? 저장해 두고 주말 계획에 참고하세요."
-    key = os.environ.get("GROQ_API_KEY")
-    if not key:
-        return fallback
     names = ", ".join(it["title"] for _, _, it in festivals)
     prompt = (f"인스타그램 게시물 도입 문구를 한국어 2문장으로 써줘. 주제: {month}월 국내 축제. "
               f"목록: {names}. 숫자, 날짜, 가격, 목록에 없는 사실은 쓰지 마. 문구만 출력해.")
-    try:
-        r = requests.post(
-            "https://api.groq.com/openai/v1/chat/completions",
-            headers={"Authorization": f"Bearer {key}"},
-            json={"model": "openai/gpt-oss-120b", "reasoning_effort": "low",
-                  "messages": [{"role": "user", "content": prompt}]},
-            timeout=60,
-        )
-        r.raise_for_status()
-        text = r.json()["choices"][0]["message"]["content"].strip()
-    except (requests.RequestException, KeyError, IndexError, ValueError) as e:
-        print(f"Groq 실패({type(e).__name__}), 기본 문구 사용")
-        return fallback
+    text = ask_groq(prompt)
     return text if text and not re.search(r"\d", text) else fallback
 
 
@@ -213,14 +270,31 @@ def main():
         cover = cover or photo
         period = f"{start:%Y.%m.%d} ~ {end:%Y.%m.%d}"
         chosen.append((start, end, it))
-        make_card(photo, it["title"], [period, it.get("addr1", "")], out / f"{len(chosen):02d}.jpg")
+        info = get_info(key, it.get("contentid"))
+        lines = [f"일정  {period}", f"장소  {info['place'] or clean(it.get('addr1'))}"]
+        if info["time"]:
+            lines.append(f"시간  {info['time']}")
+        if info["fee"]:
+            lines.append(f"요금  {info['fee']}")
+        make_card(photo, it["title"], lines, out / f"{len(chosen):02d}.jpg", info["summary"])
+        it["info"] = info
     if chosen:
         make_card(cover, f"{today.month}월 국내 {season} 축제", ["넘겨서 일정과 장소 확인하기 →"], out / "00_cover.jpg")
 
     if not chosen:
         sys.exit("조건에 맞는 축제가 없습니다.")
 
-    listing = "\n".join(f"📍 {it['title']} ({s:%m.%d}~{e:%m.%d})" for s, e, it in chosen)
+    blocks = []
+    for start, end, it in chosen:
+        info = it["info"]
+        block = [f"📍 {it['title']} ({start:%m.%d}~{end:%m.%d})"]
+        if info["summary"]:
+            block.append(info["summary"])
+        block.append(f"· 주소: {clean(it.get('addr1'))}")
+        if info["fee"]:
+            block.append(f"· 요금: {info['fee'][:60]}")
+        blocks.append("\n".join(block))
+    listing = "\n\n".join(blocks)
     caption = (f"{intro_text(chosen, today.month)}\n\n{listing}\n\n"
                "※ 일정은 바뀔 수 있으니 방문 전 공식 안내를 확인하세요.\n"
                f"사진·정보: 한국관광공사\n\n#국내여행 #{season}축제 #{season}여행 #주말나들이 #여행스타그램")
