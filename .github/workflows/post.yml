@@ -1,0 +1,56 @@
+name: cardnews
+
+on:
+  workflow_dispatch:
+    inputs:
+      publish:
+        description: "인스타에 실제 게시"
+        type: boolean
+        default: false
+
+permissions:
+  contents: write
+
+concurrency: cardnews
+
+jobs:
+  run:
+    runs-on: ubuntu-latest
+    env:
+      TZ: Asia/Seoul
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.13"
+      - run: sudo apt-get update && sudo apt-get install -y fonts-noto-cjk
+      - run: pip install -r requirements.txt
+
+      - name: 카드뉴스 만들기
+        env:
+          TOUR_API_KEY: ${{ secrets.TOUR_API_KEY }}
+          GROQ_API_KEY: ${{ secrets.GROQ_API_KEY }}
+        run: python cardnews.py
+
+      - name: 이미지 저장
+        run: |
+          git config user.name "cardnews-bot"
+          git config user.email "cardnews-bot@users.noreply.github.com"
+          git add output
+          git commit -m "cardnews images" || echo "변경 없음"
+          git push
+          echo "IMAGE_BASE_URL=https://raw.githubusercontent.com/${GITHUB_REPOSITORY}/$(git rev-parse HEAD)" >> "$GITHUB_ENV"
+
+      - name: 인스타 게시
+        if: ${{ inputs.publish }}
+        env:
+          IG_TOKEN: ${{ secrets.IG_TOKEN }}
+          IG_USER_ID: ${{ secrets.IG_USER_ID }}
+        run: python publish.py
+
+      - name: 게시 기록 저장
+        if: ${{ inputs.publish }}
+        run: |
+          git add posted.json
+          git commit -m "posted history"
+          git push
