@@ -100,6 +100,7 @@ def main():
     with open(BASE / "events.csv", encoding="utf-8-sig", newline="") as f:
         events = [e for e in csv.DictReader(f)
                   if e["group"] == group and e["id"] not in done
+                  and e.get("status", "대기") in ("", "대기")
                   and date.fromisoformat(e["end"]) >= today
                   and date.fromisoformat(e["start"]) <= today + timedelta(days=30)]
     events.sort(key=lambda e: e["end"])  # 곧 끝나는 행사부터

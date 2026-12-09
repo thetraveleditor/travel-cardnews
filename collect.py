@@ -9,6 +9,7 @@ from datetime import date, timedelta
 import requests
 
 import store
+from official import is_official
 from cardnews import ask_groq, load_env
 
 ENOUGH = 15  # 지역별 대기 행사가 이만큼 있으면 검색하지 않음
@@ -16,7 +17,9 @@ COUNTRIES = {
     "asia": ["Japan", "Taiwan", "Thailand", "Vietnam", "Hong Kong", "Singapore", "Philippines",
              "China", "India", "Malaysia", "Indonesia", "Laos"],
     "world": ["France", "Germany", "Spain", "Italy", "United Kingdom", "Switzerland", "Czech Republic",
-              "Mexico", "United States", "Canada", "Australia", "Peru", "Brazil", "Morocco"],
+              "Mexico", "United States", "Canada", "Australia", "Peru", "Brazil", "Morocco",
+              "New Zealand", "Hungary", "Austria", "Poland", "Portugal", "Denmark", "Sweden", "Norway",
+              "Ireland", "Turkey", "Georgia (country)", "Maldives"],
 }
 
 
@@ -32,10 +35,10 @@ def search(query):
         return []
 
 
-def extract(text, group, today):
+def extract(text, group, today, country=""):
     prompt = (
         f"Today is {today}. From the web page below, pick at most ONE festival or seasonal event held in "
-        f"{'Asia (not South Korea)' if group == 'asia' else 'a country outside Asia'} whose exact dates for the "
+        f"{'Asia (not South Korea)' if group == 'asia' else country} whose exact dates for the "
         "upcoming edition are written on the page. Never guess or reuse last year's dates. "
         "Reply with JSON only, or {} if there is none. Keys: "
         "name_ko, country_ko, city_ko, start (YYYY-MM-DD), end (YYYY-MM-DD), "
@@ -78,6 +81,27 @@ def check(item, page, today):
     return ""
 
 
+def verify(rows, today):
+    """미확인 행사를 공식 사이트 검색으로 다시 확인. 시작일·종료일이 같은 공식 페이지가 있으면 대기로 승격."""
+    for row in rows:  # 이미 들어 있는 자동 수집분 중 공식 출처가 아닌 것은 미확인으로 되돌림
+        if row["source"] and row["status"] == "대기" and not is_official(row["source"]):
+            row["status"] = "미확인"
+    for row in rows:
+        if row["status"] != "미확인" or row["end"] < today.isoformat():
+            continue
+        for result in search(f"{row['query']} official site {row['start'][:4]}")[:4]:
+            if not is_official(result.get("url")):
+                continue
+            page = f"{result.get('title', '')}\n{result.get('raw_content') or result.get('content', '')}"[:6000]
+            item = extract(page, row["group"], today)
+            time.sleep(20)
+            if item and item.get("start") == row["start"] and item.get("end") == row["end"] \
+                    and not check(item, page, today):
+                row["status"], row["source"] = "대기", result["url"]
+                print(f"공식 확인: {row['name']} {result['url']}")
+                break
+
+
 def main():
     load_env()
     for name in ("TAVILY_API_KEY", "GROQ_API_KEY"):
@@ -89,7 +113,7 @@ def main():
     month = (today + timedelta(days=14)).strftime("%B %Y")
     added = 0
     for group, countries in COUNTRIES.items():
-        waiting = sum(r["group"] == group and r["status"] == "대기" and r["end"] >= today.isoformat()
+        waiting = sum(r["group"] == group and r["status"] in ("대기", "미확인") and r["end"] >= today.isoformat()
                       for r in rows)
         if waiting >= ENOUGH:
             continue
@@ -98,7 +122,7 @@ def main():
             country = countries[(week * 5 + n) % len(countries)]
             for result in search(f"{country} local festival {month} dates")[:3]:
                 page = f"{result.get('title', '')}\n{result.get('raw_content') or result.get('content', '')}"[:5000]
-                item = extract(page, group, today)
+                item = extract(page, group, today, country)
                 time.sleep(20)  # Groq 무료 분당 한도 보호
                 if not item:
                     continue
@@ -117,9 +141,11 @@ def main():
                              "summary": item["summary_ko"], "query": item["name_en"],
                              "area_query": f"{item['city_en']} {country}",
                              "keywords": f"{item['city_en']}|{item['name_en']}".lower(),
-                             "photo_skip": "0", "source": result.get("url", ""), "status": "대기"})
+                             "photo_skip": "0", "source": result.get("url", ""),
+                             "status": "대기" if is_official(result.get("url")) else "미확인"})
                 added += 1
                 print(f"추가: {item['name_ko']} {item['start']}~{item['end']} {result.get('url')}")
+    verify(rows, today)
     store.save(rows)
     print(f"완료: {added}개 추가")
 

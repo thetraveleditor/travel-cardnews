@@ -31,4 +31,6 @@ def sync_status():
             row["status"], row["posted_date"] = "게시완료", posted[row["id"]]
         elif not row["status"]:
             row["status"] = "대기"
+        elif row["status"] == "게시완료":
+            row["status"] = "대기"  # 기록에 없으면 되돌림
     save(rows)
