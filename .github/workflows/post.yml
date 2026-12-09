@@ -1,6 +1,8 @@
 name: cardnews
 
 on:
+  schedule:
+    - cron: "7 10 * * 1,3,5"  # 한국시간 월·수·금 19:07
   workflow_dispatch:
     inputs:
       kind:
@@ -31,11 +33,20 @@ jobs:
       - run: sudo apt-get update && sudo apt-get install -y fonts-noto-cjk
       - run: pip install -r requirements.txt
 
+      - name: 종류 정하기
+        env:
+          INPUT_KIND: ${{ inputs.kind }}
+        run: |
+          KIND="$INPUT_KIND"
+          if [ -z "$KIND" ]; then
+            case "$(date +%u)" in 3) KIND=asia ;; 5) KIND=world ;; *) KIND=domestic ;; esac
+          fi
+          echo "KIND=$KIND" >> "$GITHUB_ENV"
+
       - name: 카드뉴스 만들기
         env:
           TOUR_API_KEY: ${{ secrets.TOUR_API_KEY }}
           GROQ_API_KEY: ${{ secrets.GROQ_API_KEY }}
-          KIND: ${{ inputs.kind }}
         run: |
           if [ "$KIND" = "domestic" ]; then python cardnews.py; else python overseas.py "$KIND"; fi
 
@@ -49,15 +60,15 @@ jobs:
           echo "IMAGE_BASE_URL=https://raw.githubusercontent.com/${GITHUB_REPOSITORY}/$(git rev-parse HEAD)" >> "$GITHUB_ENV"
 
       - name: 인스타 게시
-        if: ${{ inputs.publish }}
+        if: ${{ inputs.publish || github.event_name == 'schedule' }}
         env:
           IG_TOKEN: ${{ secrets.IG_TOKEN }}
           IG_USER_ID: ${{ secrets.IG_USER_ID }}
         run: python publish.py
 
       - name: 게시 기록 저장
-        if: ${{ inputs.publish }}
+        if: ${{ inputs.publish || github.event_name == 'schedule' }}
         run: |
-          git add posted.json
+          git add posted.json events.csv
           git commit -m "posted history"
           git push
