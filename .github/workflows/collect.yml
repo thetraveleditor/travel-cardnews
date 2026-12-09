@@ -1,0 +1,35 @@
+name: collect
+
+on:
+  schedule:
+    - cron: "17 0 * * 0"  # 한국시간 일요일 09:17
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+concurrency: cardnews
+
+jobs:
+  run:
+    runs-on: ubuntu-latest
+    env:
+      TZ: Asia/Seoul
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.13"
+      - run: pip install -r requirements.txt
+      - name: 해외 행사 수집
+        env:
+          TAVILY_API_KEY: ${{ secrets.TAVILY_API_KEY }}
+          GROQ_API_KEY: ${{ secrets.GROQ_API_KEY }}
+        run: python collect.py
+      - name: 목록 저장
+        run: |
+          git config user.name "cardnews-bot"
+          git config user.email "cardnews-bot@users.noreply.github.com"
+          git add events.csv
+          git commit -m "collect events" || exit 0
+          git push
