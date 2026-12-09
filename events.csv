@@ -1,6 +1,6 @@
 ﻿id,group,country,city,name,start,end,info,summary,query,area_query,keywords,photo_url,photo_skip,source,status,posted_date
-nara,asia,일본,나라,카스가 와카미야 온마쓰리,2026-12-15,2026-12-18,핵심 행렬은 17일 12:00,전통 의상 행렬이 나라 시내를 지나는 오랜 제례 축제,Kasuga Onmatsuri,Nara Kasuga shrine,kasuga|onmatsuri|nara,,0,,대기,
-newtaipei,asia,대만,신베이,신베이 크리스마스랜드,2026-11-13,2026-12-27,"점등 17:30~23:00, 반차오 일대",반차오 광장 일대가 거대한 크리스마스 조명 거리로 변신,New Taipei Christmasland,Banqiao Christmas,christmasland|banqiao|板橋|耶誕,,0,,대기,
+nara,asia,일본,나라,카스가 와카미야 온마쓰리,2026-12-15,2026-12-18,핵심 행렬은 17일 12:00,전통 의상 행렬이 나라 시내를 지나는 오랜 제례 축제,Kasuga Onmatsuri,Nara Kasuga shrine,kasuga|onmatsuri|nara,,0,,게시완료,2026-12-09
+newtaipei,asia,대만,신베이,신베이 크리스마스랜드,2026-11-13,2026-12-27,"점등 17:30~23:00, 반차오 일대",반차오 광장 일대가 거대한 크리스마스 조명 거리로 변신,New Taipei Christmasland,Banqiao Christmas,christmasland|banqiao|板橋|耶誕,,0,,게시완료,2026-12-09
 singapore,asia,싱가포르,싱가포르,크리스마스 원더랜드,2026-11-27,2027-01-03,"18:30~23:00, 유료 입장",가든스 바이 더 베이에서 즐기는 조명과 겨울 놀이 공간,Christmas Wonderland Gardens by the Bay,Gardens by the Bay night,gardens by the bay|christmas wonderland,,0,,대기,
 hongkong,asia,홍콩,홍콩,홍콩 윈터페스트,2026-11-18,2027-01-05,"센트럴, 침사추이 등",도심 곳곳이 조명과 크리스마스 마켓으로 꾸며지는 연말 축제,Hong Kong WinterFest,Hong Kong Christmas lights,hong kong|winterfest,,0,,대기,
 sapporo,asia,일본,삿포로,삿포로 화이트 일루미네이션,2026-11-20,2027-03-14,회장별 기간이 다름 (오도리는 12/25까지),눈 내리는 삿포로 도심을 밝히는 겨울 조명 행사,Sapporo White Illumination,Sapporo Odori park winter,sapporo|札幌,,0,,대기,
@@ -11,15 +11,15 @@ vienna,world,오스트리아,빈,빈 시청 광장 크리스마스 마켓,2026-1
 nassau,world,바하마,나소,정카누 퍼레이드,2026-12-26,2026-12-26,박싱데이 퍼레이드,화려한 의상과 북소리로 채워지는 거리 퍼레이드,Junkanoo parade Nassau,Junkanoo,junkanoo,,0,,대기,
 ibi,world,스페인,이비,밀가루 전쟁 축제,2026-12-28,2026-12-28,오전부터 오후까지,마을 광장에서 밀가루를 던지며 벌이는 유쾌한 전통 축제,Els Enfarinats Ibi,Enfarinats,enfarinats,,0,,대기,
 sydney,world,호주,시드니,시드니 새해맞이 불꽃놀이,2026-12-31,2026-12-31,"현지 21:00, 자정",하버브리지 위로 펼쳐지는 새해맞이 불꽃놀이,Sydney New Year's Eve fireworks,Sydney Harbour fireworks,sydney,,0,,대기,
-bangkok,asia,태국,방콕,비짓 차오프라야 빛 축제,2026-11-13,2026-12-13,"18:00~22:00, 무료 관람",차오프라야 강변 곳곳이 빛과 영상으로 물드는 축제,Vijit Chao Phraya,Bangkok Chao Phraya night,vijit|chao phraya,,0,,대기,
+bangkok,asia,태국,방콕,비짓 차오프라야 빛 축제,2026-11-13,2026-12-13,"18:00~22:00, 무료 관람",차오프라야 강변 곳곳이 빛과 영상으로 물드는 축제,Vijit Chao Phraya,Bangkok Chao Phraya night,vijit|chao phraya,,0,,게시완료,2026-12-09
 macao,asia,마카오,마카오,라이트 업 마카오,2026-12-05,2027-01-10,18:00~22:00,도심 여러 구역에 조명 작품이 설치되는 겨울 빛 축제,Light up Macao,Macau night lights,macao|macau,,0,,대기,
-sendai,asia,일본,센다이,센다이 빛의 페이전트,2026-12-04,2026-12-27,18:00~21:00 (금·토 22:00까지),조젠지 거리 가로수를 수많은 전구로 밝히는 겨울 행사,Sendai Pageant of Starlight,Sendai Jozenji illumination,sendai|jozenji|仙台,,0,,대기,
+sendai,asia,일본,센다이,센다이 빛의 페이전트,2026-12-04,2026-12-27,18:00~21:00 (금·토 22:00까지),조젠지 거리 가로수를 수많은 전구로 밝히는 겨울 행사,Sendai Pageant of Starlight,Sendai Jozenji illumination,sendai|jozenji|仙台,,0,,게시완료,2026-12-09
 ashikaga,asia,일본,아시카가,아시카가 플라워파크 일루미네이션,2026-10-17,2027-02-14,"유료 입장, 12/31 휴원",꽃 정원을 형형색색 조명으로 꾸미는 야간 행사,Ashikaga Flower Park illumination,Ashikaga Flower Park,ashikaga|足利,,0,,대기,
 chiayi,asia,대만,자이,자이 국제 관악 축제,2026-12-18,2027-01-01,중앙분수 일대,여러 나라 관악단의 연주가 거리를 채우는 음악 축제,Chiayi International Band Festival,Chiayi fountain,chiayi|嘉義,,0,,대기,
 dalat,asia,베트남,달랏,달랏 꽃 축제,2026-12-01,2026-12-31,달랏 시내와 주변 지역,고원 도시 달랏이 꽃 장식과 행사로 꾸며지는 축제,Dalat Flower Festival,Da Lat flowers,dalat|da lat|đà lạt,,1,,대기,
 rann,asia,인도,쿠치,란 우트사브 (소금사막 축제),2026-11-01,2027-03-07,텐트 숙박 프로그램 운영,하얀 소금사막에서 즐기는 겨울 문화 축제,Rann Utsav,Rann of Kutch,rann|kutch,,0,,대기,
 denpasarfestival-2026,asia,인도네시아,덴파사르,덴파사르 축제,2026-12-28,2026-12-31,자세한 시간은 공식 안내 확인,연말에 열리는 문화 거리 축제,Denpasar Festival,Denpasar Indonesia,denpasar|denpasar festival,,0,https://www.balitravelhub.com/events/denpasar-festival,미확인,
-hakodatechristmasfantasy-2026,asia,일본,하코다테,하코다테 크리스마스 판타지,2026-12-01,2026-12-25,자세한 시간은 공식 안내 확인,하코다테에서 크리스마스 분위기 즐기기,Hakodate Christmas Fantasy,Hakodate Japan,hakodate|hakodate christmas fantasy,,0,https://www.visit-hokkaido.jp/en/event/detail_11022.html,대기,
+hakodatechristmasfantasy-2026,asia,일본,하코다테,하코다테 크리스마스 판타지,2026-12-01,2026-12-25,자세한 시간은 공식 안내 확인,하코다테에서 크리스마스 분위기 즐기기,Hakodate Christmas Fantasy,Hakodate Japan,hakodate|hakodate christmas fantasy,,0,https://www.visit-hokkaido.jp/en/event/detail_11022.html,게시완료,2026-12-09
 shonanjewels20262027-2026,asia,일본,후지사와,쇼난 주얼스 2026-2027,2026-12-01,2027-02-28,자세한 시간은 공식 안내 확인,빛나는 겨울 조명 축제,Shonan Jewels 2026-2027,Fujisawa Japan,fujisawa|shonan jewels 2026-2027,,0,https://matsurimap.app/en/events/december-2026,미확인,
 taipeichristmasinfinitelove-2026,asia,대만,타이페이,타이페이 크리스마스 인피니트 러브,2026-12-03,2027-01-01,자세한 시간은 공식 안내 확인,타이페이에서 열리는 겨울 축제,Taipei Christmas Infinite Love,Taipei Taiwan,taipei|taipei christmas infinite love,,0,https://tripgacha.com/en/taiwan/events/2026-12,미확인,
 neramithatyai2026-2026,asia,태국,핫야이,네라밋 하트아이 2026,2026-12-18,2026-12-27,자세한 시간은 공식 안내 확인,빛과 문화가 어우러지는 축제,Neramit Hat Yai 2026,Hat Yai Thailand,hat yai|neramit hat yai 2026,,0,https://bkknews24.com/en/culture/thailand-festivals-december-2026,미확인,
