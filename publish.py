@@ -7,6 +7,7 @@ from datetime import date
 
 import requests
 
+import store
 from cardnews import BASE, load_env
 
 API = "https://graph.facebook.com"
@@ -68,6 +69,7 @@ def main():
     ids = json.loads((out / "ids.json").read_text(encoding="utf-8"))
     history.append({"date": today, "post": post, "ids": ids})
     HISTORY.write_text(json.dumps(history, ensure_ascii=False, indent=1), encoding="utf-8")
+    store.sync_status()
     print(f"게시 완료: {post}")
 
 

@@ -13,7 +13,7 @@ from cardnews import BASE, H, W, cover_crop, font, shade, wrap
 
 MAX_EVENTS = 5
 HEADERS = {"User-Agent": "travel-cardnews/1.0 (https://github.com/thetraveleditor/travel-cardnews)"}
-LABEL = {"asia": ("아시아 겨울 여행", "#아시아여행"), "world": ("세계 축제 여행", "#유럽여행 #세계여행")}
+LABEL = {"asia": ("아시아 축제 여행", "#아시아여행"), "world": ("세계 축제 여행", "#해외여행 #세계여행")}
 
 
 def download(url):
@@ -139,7 +139,7 @@ def main():
     caption = (f"{today.month}월 {title}\n\n" + "\n\n".join(blocks)
                + "\n\n※ 일정은 바뀔 수 있으니 방문 전 공식 안내를 확인하세요."
                + f"\n\n사진(Openverse, 크기·밝기 편집)\n{credits}"
-               + f"\n\n{tags} #겨울여행 #해외축제 #여행스타그램")
+               + f"\n\n{tags} #해외축제 #여행스타그램")
     (out / "caption.txt").write_text(caption[:2200], encoding="utf-8")
     (out / "ids.json").write_text(json.dumps([e["id"] for e, _, _ in chosen]), encoding="utf-8")
     print(f"완료: 행사 {len(chosen)}개 → {out}")
