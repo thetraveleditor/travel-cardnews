@@ -2,6 +2,7 @@
 import csv
 import io
 import json
+import re
 import sys
 from datetime import date, timedelta
 
@@ -25,7 +26,11 @@ def download(url):
     return img if img.width >= 700 else None
 
 
-def search(query, keywords):
+# 얼굴이 크게 나오는 인물 사진은 피함
+PEOPLE = ("portrait", "girl", "boy", "woman", "model", "selfie", "child", "wedding", "face")
+
+
+def search(query, keywords, skip=0):
     """상업적 이용과 편집이 가능한 사진(CC0, PDM, CC BY) 중 핵심단어가 맞는 것만."""
     try:
         r = requests.get("https://api.openverse.org/v1/images/", headers=HEADERS, timeout=30,
@@ -37,7 +42,10 @@ def search(query, keywords):
         return None, None
     for item in results:
         text = " ".join([item.get("title") or ""] + [t.get("name", "") for t in item.get("tags") or []]).lower()
-        if not any(k in text for k in keywords):
+        if not any(k in text for k in keywords) or any(re.search(rf"\b{w}\b", text) for w in PEOPLE):
+            continue
+        if skip > 0:  # events.csv의 photo_skip 만큼 앞의 사진을 건너뜀
+            skip -= 1
             continue
         img = download(item["url"])
         if img:
@@ -55,7 +63,7 @@ def find_photo(event):
             return img, {"credit": "", "page": event["photo_url"]}, False
     keywords = event["keywords"].lower().split("|")
     for query, is_area in ((event["query"], False), (event["area_query"], True)):
-        img, meta = search(query, keywords)
+        img, meta = search(query, keywords, int(event.get("photo_skip") or 0))
         if img:
             return img, meta, is_area
     return None, None, False
