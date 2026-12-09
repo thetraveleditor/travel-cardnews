@@ -3,6 +3,11 @@ name: cardnews
 on:
   workflow_dispatch:
     inputs:
+      kind:
+        description: "종류 (domestic=국내, asia=아시아, world=그 외)"
+        type: choice
+        options: [domestic, asia, world]
+        default: domestic
       publish:
         description: "인스타에 실제 게시"
         type: boolean
@@ -30,7 +35,9 @@ jobs:
         env:
           TOUR_API_KEY: ${{ secrets.TOUR_API_KEY }}
           GROQ_API_KEY: ${{ secrets.GROQ_API_KEY }}
-        run: python cardnews.py
+          KIND: ${{ inputs.kind }}
+        run: |
+          if [ "$KIND" = "domestic" ]; then python cardnews.py; else python overseas.py "$KIND"; fi
 
       - name: 이미지 저장
         run: |
